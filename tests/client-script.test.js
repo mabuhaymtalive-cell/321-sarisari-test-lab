@@ -1,4 +1,4 @@
-const { expect } = require("chai");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const vm = require("vm");
 
@@ -9,7 +9,7 @@ describe("M10 Customer + Owner browser script", function () {
     .filter(source => source.trim().length > 0);
 
   it("contains at least one executable inline script", function () {
-    expect(scripts.length).to.be.greaterThan(0);
+    assert.ok(scripts.length > 0);
   });
 
   it("parses every inline script without JavaScript syntax errors", function () {
@@ -19,10 +19,10 @@ describe("M10 Customer + Owner browser script", function () {
   });
 
   it("remains bound to the TEST LAB Firebase project and owner", function () {
-    expect(html).to.include("PROJECT='sarisari-test-lab'");
-    expect(html).to.include("OWNER_UID='ViCadvue0IM7qWO7br5gm0Wzyng1'");
-    expect(html).to.include("noindex,nofollow");
-    expect(html).not.to.include("PROJECT='sarisaristore321-1f24b'");
+    assert.ok(html.includes("PROJECT='sarisari-test-lab'"));
+    assert.ok(html.includes("OWNER_UID='ViCadvue0IM7qWO7br5gm0Wzyng1'"));
+    assert.ok(html.includes("noindex,nofollow"));
+    assert.ok(!html.includes("PROJECT='sarisaristore321-1f24b'"));
   });
 
   it("includes customer quote acceptance and owner order actions", function () {
@@ -32,6 +32,6 @@ describe("M10 Customer + Owner browser script", function () {
       "Verify received payment",
       "Confirm order",
       "Cancel order"
-    ].forEach(label => expect(html).to.include(label));
+    ].forEach(label => assert.ok(html.includes(label), "missing " + label));
   });
 });
