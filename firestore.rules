@@ -152,6 +152,11 @@ service cloud.firestore {
           )
           : (
               d.paymentSenderName.size() >= 2
+              && (
+                d.paymentMethod == 'GCash'
+                ? d.paymentSenderNumber.size() >= 7
+                : true
+              )
               && d.buyerPaymentReference.size() >= 4
               && d.buyerPaymentReference.size() <= 80
             )
