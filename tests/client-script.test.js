@@ -25,6 +25,13 @@ describe("M10 Customer + Owner browser script", function () {
     assert.ok(!html.includes("PROJECT='sarisaristore321-1f24b'"));
   });
 
+  it("creates customer orders with a create-only precondition", function () {
+    assert.ok(
+      html.includes("currentDocument:{exists:false}"),
+      "customer order writes must never overwrite an existing order"
+    );
+  });
+
   it("includes customer quote acceptance and owner order actions", function () {
     [
       "acceptQuote",
