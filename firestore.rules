@@ -150,7 +150,11 @@ service cloud.firestore {
             && d.paymentSenderNumber == ''
             && d.buyerPaymentReference == ''
           )
-          : d.paymentSenderName.size() >= 2
+          : (
+              d.paymentSenderName.size() >= 2
+              && d.buyerPaymentReference.size() >= 4
+              && d.buyerPaymentReference.size() <= 80
+            )
         )
         && d.notes is string
         && d.notes.size() <= 500
@@ -250,6 +254,7 @@ service cloud.firestore {
         && resource.data.deliveryFeeAccepted == true
         && request.resource.data.paymentStatus == 'Verified'
         && request.resource.data.paymentVerifiedReference is string
+        && request.resource.data.paymentVerifiedReference == resource.data.postQuotePaymentReference
         && request.resource.data.paymentVerifiedReference.size() >= 4
         && request.resource.data.paymentVerifiedReference.size() <= 80
         && request.resource.data.paymentVerifiedAt == request.time
