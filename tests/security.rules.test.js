@@ -108,6 +108,16 @@ async function seed() {
     );
 
     await setDoc(
+      doc(db, "riderProfiles", "inactive-rider"),
+      { ...rider("inactive-rider", "Inactive Rider", "Rider"), status: "Inactive" }
+    );
+
+    await setDoc(
+      doc(db, "riderProfiles", "pending-rider"),
+      { ...rider("pending-rider", "Pending Rider", "Rider"), approvalStatus: "Pending" }
+    );
+
+    await setDoc(
       doc(db, "customerOrders", ORDER),
       orderData("seed-customer")
     );
@@ -715,4 +725,66 @@ describe("321 Sari-Sari Store — M10 TEST LAB Rules", function () {
       throw new Error("Rider profile was not successfully archived.");
     }
   });
+
+  it("T46 Owner cannot change the final fee again after sending the quote", async () => {
+    const ref = doc(ownerDb(), "customerOrders", ORDER);
+    await ownerConfirmsFee(ref, 40);
+    await assertFails(ownerConfirmsFee(ref, 50));
+  });
+
+  it("T47 Owner cannot verify online payment before customer accepts the quote", async () => {
+    await createOrder("verify-before-accept", "GCash", "verify-before-accept");
+    const ref = doc(ownerDb(), "customerOrders", "verify-before-accept");
+    await ownerConfirmsFee(ref, 30);
+    await assertFails(updateDoc(ref, {
+      paymentStatus: "Verified",
+      paymentVerifiedReference: "FINAL-123456",
+      paymentVerifiedAt: serverTimestamp(),
+      paymentVerifiedBy: OWNER
+    }));
+  });
+
+  it("T48 Owner cannot assign an inactive rider", async () => {
+    const ref = await prepareConfirmedOrder();
+    await assertFails(updateDoc(ref, {
+      status: "Assigned",
+      riderId: "inactive-rider",
+      riderName: "Inactive Rider",
+      riderRole: "Rider",
+      assignedAt: serverTimestamp(),
+      salesAttributionStatus: "Assigned to rider"
+    }));
+  });
+
+  it("T49 Owner cannot assign a rider whose profile is not approved", async () => {
+    const ref = await prepareConfirmedOrder();
+    await assertFails(updateDoc(ref, {
+      status: "Assigned",
+      riderId: "pending-rider",
+      riderName: "Pending Rider",
+      riderRole: "Rider",
+      assignedAt: serverTimestamp(),
+      salesAttributionStatus: "Assigned to rider"
+    }));
+  });
+
+  it("T50 Customer cannot change rider, status, or payment verification fields", async () => {
+    await createOrder("tamper-customer", "GCash", "tamper-order");
+    const ref = doc(customerDb("tamper-customer"), "customerOrders", "tamper-order");
+    await assertFails(updateDoc(ref, {
+      riderId: JUAN,
+      riderName: "Juan dela Cruz",
+      status: "Confirmed",
+      paymentStatus: "Verified",
+      paymentVerifiedReference: "FAKE-123456"
+    }));
+  });
+
+  it("T51 Rider cannot change own approval or role fields", () =>
+    assertFails(updateDoc(doc(juanDb(), "riderProfiles", JUAN), {
+      approvalStatus: "Approved",
+      role: "Rider/Salesman",
+      status: "Active"
+    }))
+  );
 });
