@@ -488,7 +488,7 @@ describe("321 Sari-Sari Store — M10 TEST LAB Rules", function () {
     await assertSucceeds(
       updateDoc(ownerRef, {
         paymentStatus: "Verified",
-        paymentVerifiedReference: "RECIPIENT-123456",
+        paymentVerifiedReference: "FINAL-123456",
         paymentVerifiedAt: serverTimestamp(),
         paymentVerifiedBy: OWNER
       })
