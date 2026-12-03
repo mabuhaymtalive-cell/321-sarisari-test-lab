@@ -309,6 +309,73 @@ describe("321 Sari-Sari Store — M10 TEST LAB Rules", function () {
     );
   });
 
+  it("T52 GCash order cannot be created without sender number", async () => {
+    const uid = "gcash-no-number";
+    const data = orderData(uid, "GCash");
+    data.paymentSenderNumber = "";
+
+    await assertFails(
+      setDoc(
+        doc(customerDb(uid), "customerOrders", "gcash-no-number-order"),
+        data
+      )
+    );
+  });
+
+  it("T53 GCash order cannot be created with sender number shorter than 7 characters", async () => {
+    const uid = "gcash-short-number";
+    const data = orderData(uid, "GCash");
+    data.paymentSenderNumber = "123456";
+
+    await assertFails(
+      setDoc(
+        doc(customerDb(uid), "customerOrders", "gcash-short-number-order"),
+        data
+      )
+    );
+  });
+
+  it("T54 GCash order can be created with a valid sender number", async () => {
+    const uid = "gcash-valid-number";
+    const data = orderData(uid, "GCash");
+    data.paymentSenderNumber = "09123456789";
+
+    await assertSucceeds(
+      setDoc(
+        doc(customerDb(uid), "customerOrders", "gcash-valid-number-order"),
+        data
+      )
+    );
+  });
+
+  it("T55 BDO order can be created without sender number", async () => {
+    const uid = "bdo-no-number";
+    const data = orderData(uid, "BDO Bank Transfer");
+    data.paymentSenderNumber = "";
+
+    await assertSucceeds(
+      setDoc(
+        doc(customerDb(uid), "customerOrders", "bdo-no-number-order"),
+        data
+      )
+    );
+  });
+
+  it("T56 COD order cannot contain online payment sender details", async () => {
+    const uid = "cod-with-sender-details";
+    const data = orderData(uid, "COD");
+    data.paymentSenderName = "Unexpected Sender";
+    data.paymentSenderNumber = "09123456789";
+    data.buyerPaymentReference = "COD-REFERENCE";
+
+    await assertFails(
+      setDoc(
+        doc(customerDb(uid), "customerOrders", "cod-with-sender-details-order"),
+        data
+      )
+    );
+  });
+
   it("T16 Customer cannot create order for another UID", async () => {
     const data = orderData("someone-else");
 
