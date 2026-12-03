@@ -4,7 +4,7 @@ const vm = require("vm");
 
 describe("M10 Customer + Owner browser script", function () {
   const html = fs.readFileSync("index.html", "utf8");
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim().length > 0);
 
