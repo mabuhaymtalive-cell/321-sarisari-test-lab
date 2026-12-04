@@ -157,7 +157,8 @@ service cloud.firestore {
                 ? (
                     d.paymentSenderNumber.size() >= 7
                     && d.paymentSenderNumber.matches('.*[0-9].*')
-                    && d.paymentSenderNumber.matches('^[0-9+() -]+
+                  )
+                : true
               )
               && d.buyerPaymentReference.size() >= 4
               && d.buyerPaymentReference.size() <= 80
