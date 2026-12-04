@@ -376,6 +376,19 @@ describe("321 Sari-Sari Store — M10 TEST LAB Rules", function () {
     );
   });
 
+  it("T57 GCash order cannot be created with a whitespace-only sender number", async () => {
+    const uid = "gcash-whitespace-number";
+    const data = orderData(uid, "GCash");
+    data.paymentSenderNumber = "       ";
+
+    await assertFails(
+      setDoc(
+        doc(customerDb(uid), "customerOrders", "gcash-whitespace-number-order"),
+        data
+      )
+    );
+  });
+
   it("T16 Customer cannot create order for another UID", async () => {
     const data = orderData("someone-else");
 
